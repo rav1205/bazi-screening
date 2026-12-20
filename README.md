@@ -1,8 +1,8 @@
 # bazi-screening
 
-八字筛选工具：把出生时间排成四柱八字，按日干和月令分组，用于筛选和统计。本项目以数据处理为主，不做线上网站；只额外生成一个本地 HTML 报告页面（`data/output/report.html`），用来离线浏览分组结果，不需要服务器，也不会上传。
+八字筛选工具：把出生时间排成四柱八字，按日干和月令分组，用于筛选和统计。结果可生成本地网页（`data/output/report.html`）离线浏览。
 
-A BaZi screening tool: converts birth times into Four Pillars charts and groups them by Day Master (day stem) and month branch for screening and statistics. The project focuses on data processing and does not build an online website; it only generates one local HTML report page (`data/output/report.html`) for browsing the grouped results offline — no server needed, and it is never uploaded.
+A BaZi screening tool: converts birth times into Four Pillars charts and groups them by Day Master (day stem) and month branch for screening and statistics. Results can be browsed offline in a local page (`data/output/report.html`).
 
 ## 技术栈 / Tech Stack
 
