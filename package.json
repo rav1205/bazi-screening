@@ -1,0 +1,29 @@
+{
+  "name": "bazi-screening",
+  "version": "1.0.0",
+  "description": "八字筛选工具：把出生时间排成八字，按日干和月令分组 | BaZi screening tool: groups birth times by Day Master and month branch",
+  "scripts": {
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "start": "tsx scripts/run.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rav1205/bazi-screening.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rav1205/bazi-screening/issues"
+  },
+  "homepage": "https://github.com/rav1205/bazi-screening#readme",
+  "dependencies": {
+    "tyme4ts": "^1.5.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "type": "module"
+}
