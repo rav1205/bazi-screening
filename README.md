@@ -1,8 +1,8 @@
 # bazi-screening
 
-八字筛选工具：把出生时间排成四柱八字，按日干和月令分组，用于筛选和统计。本项目只做数据处理，不做网站。
+八字筛选工具：把出生时间排成四柱八字，按日干和月令分组，用于筛选和统计。本项目以数据处理为主，不做线上网站；只额外生成一个本地 HTML 报告页面（`data/output/report.html`），用来离线浏览分组结果，不需要服务器，也不会上传。
 
-A BaZi screening tool: converts birth times into Four Pillars charts and groups them by Day Master (day stem) and month branch for screening and statistics. This project handles data processing only — no website.
+A BaZi screening tool: converts birth times into Four Pillars charts and groups them by Day Master (day stem) and month branch for screening and statistics. The project focuses on data processing and does not build an online website; it only generates one local HTML report page (`data/output/report.html`) for browsing the grouped results offline — no server needed, and it is never uploaded.
 
 ## 技术栈 / Tech Stack
 
@@ -52,8 +52,24 @@ npm install
 ```bash
 npm test             # 运行 tests/ 下的测试 / Run tests in tests/
 npm run typecheck    # TypeScript 类型检查 / TypeScript type check
-npm start            # 运行主流程 scripts/run.ts / Run the main pipeline
+npm start            # 排盘并输出 data/output/results.csv / Chart everyone and write data/output/results.csv
+npm start -- data/births/xxx.csv   # 指定输入文件（默认 data/births/cases.csv）/ Choose the input file (default data/births/cases.csv)
+npm run report      # 生成分组浏览网页 data/output/report.html / Build the browsing page data/output/report.html
 ```
+
+## 查看分组网页 / Viewing the Report Page
+
+运行 `npm run report` 后，在浏览器地址栏粘贴下面的地址并回车即可打开（把路径换成你电脑上项目所在的位置）。网页是本地文件，不需要联网，也不需要启动服务。
+
+After running `npm run report`, paste the address below into the browser's address bar and press Enter (replace the path with where the project is on your computer). The page is a local file — no internet or server needed.
+
+```
+file:///E:/yiProject/bazi-screening/data/output/report.html
+```
+
+也可以在文件资源管理器里双击 `data/output/report.html` 打开。数据更新后，重新运行 `npm run report`，再按 F5 刷新页面。
+
+You can also double-click `data/output/report.html` in File Explorer. After the data changes, run `npm run report` again and press F5 to refresh.
 
 ## 约定 / Conventions
 

@@ -5,7 +5,8 @@
   "scripts": {
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc",
-    "start": "tsx scripts/run.ts"
+    "start": "tsx scripts/run.ts",
+    "report": "tsx scripts/report.ts"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
     "tyme4ts": "^1.5.7"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
