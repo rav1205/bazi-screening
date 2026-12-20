@@ -57,6 +57,12 @@ function toPerson(row: CsvRow): Person {
   };
 }
 
+// 转义 HTML 特殊字符
+// Escape HTML special characters
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
 // 把数据安全地嵌进 <script>：转义 < 防止提前结束标签
 // Embed data safely inside <script>: escape < so the tag cannot be closed early
 function embedJson(value: unknown): string {
@@ -264,7 +270,10 @@ const CLIENT_SCRIPT = `
 })();
 `;
 
-function buildHtml(people: Person[]): string {
+function buildHtml(people: Person[], skipped: string[]): string {
+  const skippedNote = skipped.length
+    ? `<div class="total">另有 ${skipped.length} 人数据有误未排盘：${skipped.map(escapeHtml).join('、')}</div>`
+    : '';
   const data = { people, stems: HEAVEN_STEMS, months: MONTH_BRANCHES, elementOf: ELEMENT_OF };
   return `<!doctype html>
 <html lang="zh-CN">
@@ -279,6 +288,7 @@ function buildHtml(people: Person[]): string {
   <header>
     <h1>八字分组浏览</h1>
     <div class="total">总人数 <b>${people.length}</b></div>
+    ${skippedNote}
     <input id="search" type="search" placeholder="搜索中文名或英文名" autocomplete="off">
   </header>
 
@@ -300,8 +310,12 @@ function buildHtml(people: Person[]): string {
 
 function main(): void {
   const { rows } = parseCsv(readFileSync(INPUT_PATH, 'utf8'));
-  const people = rows.map(toPerson);
-  writeFileSync(OUTPUT_PATH, buildHtml(people), 'utf8');
+  // 没有排出盘的人（错误信息不为空）不进入分组
+  // People without a chart (non-empty error message) are left out of the groups
+  const charted = rows.filter((r) => r['日干']);
+  const skipped = rows.filter((r) => !r['日干']).map((r) => r['中文名'] || r['编号'] || '');
+  const people = charted.map(toPerson);
+  writeFileSync(OUTPUT_PATH, buildHtml(people, skipped), 'utf8');
   console.log(`已生成 ${OUTPUT_PATH}（${people.length} 人）`);
   console.log(`Generated ${OUTPUT_PATH} (${people.length} people)`);
 }

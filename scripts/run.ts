@@ -3,9 +3,10 @@
 //
 // 用法 / Usage:
 //   npm start [-- <输入 CSV / input CSV>]
-//   默认读取 data/births/cases.csv / Defaults to data/births/cases.csv
+//   不指定时：有 data/births/cases.csv 就用它，否则用 data/births/ 里最新修改的 CSV
+//   Without an argument: use data/births/cases.csv if present, otherwise the most recently modified CSV in data/births/
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { computeFourPillars } from '../core/bazi.ts';
 import { cuspTypes } from '../core/cusp.ts';
@@ -17,14 +18,29 @@ import {
 import { longitudeToOffsetMinutes, parseAngle, parseTimezone } from '../core/timezone.ts';
 import { parseCsv, stringifyCsv, type CsvRow } from './csv.ts';
 
-const INPUT_PATH = process.argv[2] ?? 'data/births/cases.csv';
+const BIRTHS_DIR = 'data/births';
+const DEFAULT_INPUT = path.join(BIRTHS_DIR, 'cases.csv');
 const OUTPUT_PATH = 'data/output/results.csv';
 
 const OUTPUT_COLUMNS = [
   '扣除夏令时小时数', '是否儒略历转换', '当地标准时间', '世界时',
   '年柱', '月柱', '日柱', '时柱', '日干', '月支',
-  '天干分组', '天干月令分组', '大运走向', '卡点类型',
+  '天干分组', '天干月令分组', '大运走向', '卡点类型', '错误信息',
 ] as const;
+
+// 选择输入文件：命令行参数 > cases.csv > births/ 里最新的 CSV
+// Pick the input file: command-line argument > cases.csv > newest CSV in births/
+function resolveInputPath(): string {
+  const arg = process.argv[2];
+  if (arg) return arg;
+  if (existsSync(DEFAULT_INPUT)) return DEFAULT_INPUT;
+  const csvFiles = readdirSync(BIRTHS_DIR)
+    .filter((name) => name.toLowerCase().endsWith('.csv'))
+    .map((name) => path.join(BIRTHS_DIR, name))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  if (csvFiles.length === 0) throw new Error(`${BIRTHS_DIR} 里没有 CSV 文件 / No CSV file in ${BIRTHS_DIR}`);
+  return csvFiles[0]!;
+}
 
 // 对一个人做完整换算和排盘
 // Run the full conversion and chart for one person
@@ -77,19 +93,39 @@ function processRow(row: CsvRow, warnings: string[]): CsvRow {
 }
 
 function main(): void {
-  const { headers, rows } = parseCsv(readFileSync(INPUT_PATH, 'utf8'));
+  const inputPath = resolveInputPath();
+  console.log(`读取 / Reading: ${inputPath}`);
+  const { headers, rows } = parseCsv(readFileSync(inputPath, 'utf8'));
   const warnings: string[] = [];
-  const results = rows.map((row) => processRow(row, warnings));
+  const failures: string[] = [];
+
+  // 某一行出错时不中断：这一行的计算列留空，写明错误信息，其他人照常处理
+  // A bad row does not stop the run: its computed columns stay empty with an error message, others continue
+  const results = rows.map((row) => {
+    try {
+      return processRow(row, warnings);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`${row['编号']} ${row['中文名']}: ${message}`);
+      return { ...row, 错误信息: message };
+    }
+  });
+  const charted = results.filter((r) => r['日干']);
 
   mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, stringifyCsv([...headers, ...OUTPUT_COLUMNS], results), 'utf8');
 
-  console.log(`已处理 ${results.length} 人，输出到 ${OUTPUT_PATH}`);
-  console.log(`Processed ${results.length} people, wrote ${OUTPUT_PATH}`);
+  console.log(`共 ${results.length} 人，成功排盘 ${charted.length} 人，输出到 ${OUTPUT_PATH}`);
+  console.log(`${results.length} people, ${charted.length} charted, wrote ${OUTPUT_PATH}`);
   for (const w of warnings) console.warn(`警告 / Warning: ${w}`);
+  if (failures.length) {
+    console.warn(`
+以下 ${failures.length} 人未能排盘，请修正原始数据 / ${failures.length} people could not be charted, please fix the source data:`);
+    for (const f of failures) console.warn(`  ${f}`);
+  }
 
   console.log('\n天干分组人数 / Count per day stem group:');
-  for (const [stem, count] of countByStem(results.map((r) => r['日干']!))) {
+  for (const [stem, count] of countByStem(charted.map((r) => r['日干']!))) {
     console.log(`  ${stem}: ${count}`);
   }
 }

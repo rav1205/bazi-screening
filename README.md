@@ -53,7 +53,7 @@ npm install
 npm test             # 运行 tests/ 下的测试 / Run tests in tests/
 npm run typecheck    # TypeScript 类型检查 / TypeScript type check
 npm start            # 排盘并输出 data/output/results.csv / Chart everyone and write data/output/results.csv
-npm start -- data/births/xxx.csv   # 指定输入文件（默认 data/births/cases.csv）/ Choose the input file (default data/births/cases.csv)
+npm start -- data/births/xxx.csv   # 指定输入文件（不指定时用 cases.csv，没有就用 births/ 里最新的 CSV）/ Choose the input file (default: cases.csv, else the newest CSV in births/)
 npm run report      # 生成分组浏览网页 data/output/report.html / Build the browsing page data/output/report.html
 ```
 
